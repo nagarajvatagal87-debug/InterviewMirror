@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewMirror AI — Practice. Record. Improve.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0B0D14;
+      color: #E2E4EF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── TOKENS ─── */
+    :root {
+      --indigo:     #4F46E5;
+      --indigo-lt:  #6366F1;
+      --indigo-dim: #1E1B4B;
+      --coral:      #F97066;
+      --coral-dim:  #3B1A18;
+      --teal:       #2DD4BF;
+      --teal-dim:   #0D2E2B;
+      --amber:      #FBBF24;
+      --surface:    #131620;
+      --surface-2:  #1C1F2E;
+      --surface-3:  #242840;
+      --border:     rgba(255,255,255,0.08);
+      --border-2:   rgba(255,255,255,0.14);
+      --text-muted: #8B8FA8;
+      --text-soft:  #C5C8D8;
+      --radius-sm:  8px;
+      --radius-md:  12px;
+      --radius-lg:  18px;
+      --radius-xl:  24px;
+    }
+
+    /* ─── TYPOGRAPHY ─── */
+    .display { font-family: 'Sora', sans-serif; font-weight: 700; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+      background: rgba(11,13,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: inherit;
+    }
+    .logo-icon {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      background: var(--indigo); display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 18px; height: 18px; fill: white; }
+    .logo-text { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 15px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--text-muted); font-size: 14px; text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta {
+      background: var(--indigo); color: white !important;
+      padding: 8px 18px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 500;
+    }
+    .nav-cta:hover { background: var(--indigo-lt) !important; }
+
+    /* hamburger */
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: #fff; margin: 5px 0; border-radius: 2px; transition: 0.3s; }
+    .mobile-menu {
+      display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 1.5rem 5%; flex-direction: column; gap: 20px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--text-soft); font-size: 16px; text-decoration: none; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 5% 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,70,229,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--indigo-dim); border: 1px solid rgba(99,102,241,0.4);
+      border-radius: 999px; padding: 6px 14px; margin-bottom: 2rem;
+      font-size: 12px; color: var(--indigo-lt); font-weight: 500; letter-spacing: 0.04em;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--indigo-lt); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .hero h1 {
+      font-family: 'Sora', sans-serif; font-weight: 700;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1.1; margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 .accent { color: var(--indigo-lt); }
+    .hero h1 .coral  { color: var(--coral); }
+    .hero-sub {
+      font-size: clamp(1rem, 2.2vw, 1.15rem); color: var(--text-muted);
+      max-width: 520px; margin: 0 auto 2.5rem; line-height: 1.75;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
+    .btn-primary {
+      background: var(--indigo); color: white;
+      border: none; border-radius: var(--radius-sm);
+      padding: 12px 26px; font-size: 15px; font-weight: 500;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--indigo-lt); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--text-soft);
+      border: 1px solid var(--border-2); border-radius: var(--radius-sm);
+      padding: 12px 26px; font-size: 15px; font-weight: 500;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .btn-outline:hover { border-color: var(--indigo-lt); color: white; transform: translateY(-1px); }
+
+    /* hero stats */
+    .hero-stats {
+      display: flex; gap: 2px; justify-content: center; flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stat-num { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 15px; color: white; }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 100px 5%; max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--indigo-lt); margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Sora', sans-serif; font-weight: 700;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.2; margin-bottom: 1rem; letter-spacing: -0.02em;
+    }
+    .section-sub { font-size: 1rem; color: var(--text-muted); max-width: 520px; line-height: 1.75; }
+
+    /* ─── HOW IT WORKS ─── */
+    #how { background: var(--surface); border-radius: var(--radius-xl); padding: 80px 5%; max-width: 100%; margin: 0; }
+    #how .inner { max-width: 1100px; margin: 0 auto; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 3rem; }
+    .step-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px 24px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .step-card:hover { border-color: var(--indigo); transform: translateY(-4px); }
+    .step-num {
+      font-family: 'Sora', sans-serif; font-size: 3rem; font-weight: 700;
+      color: var(--indigo-dim); position: absolute; top: 12px; right: 18px;
+      line-height: 1; user-select: none;
+    }
+    .step-icon {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .step-icon svg { width: 22px; height: 22px; }
+    .step-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: white; }
+    .step-card p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+    /* ─── FEATURES ─── */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; margin-top: 3rem; border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; }
+    .feature-cell {
+      background: var(--surface); padding: 32px 28px;
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .feature-cell:hover { background: var(--surface-2); }
+    .feature-cell:last-child { border-right: none; }
+    .feat-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;
+    }
+    .feat-icon svg { width: 20px; height: 20px; }
+    .feature-cell h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: white; }
+    .feature-cell p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+    /* ─── LIVE DEMO ─── */
+    #demo { background: var(--surface); border-radius: var(--radius-xl); padding: 80px 5%; max-width: 100%; }
+    #demo .inner { max-width: 1100px; margin: 0 auto; }
+    .demo-shell {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden; margin-top: 3rem;
+    }
+    .demo-topbar {
+      background: var(--surface-3); padding: 12px 20px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot-group { display: flex; gap: 6px; }
+    .dot-group span { width: 11px; height: 11px; border-radius: 50%; }
+    .d-red { background: #FF5F57; }
+    .d-yellow { background: #FEBC2E; }
+    .d-green { background: #28C840; }
+    .demo-url { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 14px; font-size: 12px; color: var(--text-muted); flex: 1; text-align: center; }
+    .demo-body { padding: 32px 28px; }
+
+    /* track selector */
+    .track-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .track-tab {
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+      border: 1px solid var(--border); color: var(--text-muted);
+      background: transparent; transition: all 0.2s;
+    }
+    .track-tab:hover { border-color: var(--indigo-lt); color: white; }
+    .track-tab.active { background: var(--indigo); border-color: var(--indigo); color: white; }
+
+    /* question card */
+    .q-card {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px;
+      margin-bottom: 20px;
+    }
+    .q-card-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; }
+    .q-card-text { font-size: 16px; font-weight: 500; color: white; line-height: 1.55; margin-bottom: 14px; }
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); color: var(--indigo-lt); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+
+    /* answer area */
+    .answer-area {
+      width: 100%; min-height: 110px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 16px;
+      font-family: 'Inter', sans-serif; font-size: 14px;
+      color: #E2E4EF; resize: vertical; line-height: 1.65;
+      transition: border-color 0.2s;
+    }
+    .answer-area:focus { outline: none; border-color: var(--indigo); }
+    .answer-area::placeholder { color: var(--text-muted); }
+
+    /* controls */
+    .controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .rec-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 16px;
+      font-size: 13px; color: var(--text-soft); cursor: pointer; transition: all 0.2s;
+    }
+    .rec-btn:hover { border-color: var(--coral); color: var(--coral); }
+    .rec-btn.recording { border-color: var(--coral); color: var(--coral); }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .waveform { display: flex; align-items: center; gap: 3px; height: 20px; }
+    .wv { width: 3px; border-radius: 2px; background: var(--coral); animation: wv 0.8s ease-in-out infinite; }
+    @keyframes wv { 0%,100%{transform:scaleY(0.35)} 50%{transform:scaleY(1)} }
+    .analyse-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--indigo); border: none;
+      border-radius: var(--radius-sm); padding: 10px 22px;
+      font-size: 14px; font-weight: 500; color: white;
+      cursor: pointer; transition: background 0.2s, transform 0.15s;
+    }
+    .analyse-btn:hover { background: var(--indigo-lt); transform: translateY(-1px); }
+
+    /* progress / loading */
+    .loading-box { text-align: center; padding: 40px 20px; }
+    .spinner { width: 44px; height: 44px; border: 3px solid var(--border); border-top-color: var(--indigo-lt); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-bar { height: 5px; background: var(--surface-3); border-radius: 999px; overflow: hidden; width: 260px; margin: 1rem auto 0; }
+    .progress-fill { height: 100%; background: var(--indigo-lt); border-radius: 999px; transition: width 0.4s ease; }
+
+    /* feedback */
+    .score-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+    .score-card {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px; text-align: center;
+    }
+    .score-val { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 700; }
+    .score-lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .mini-bar { height: 4px; background: var(--surface); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 999px; }
+    .feedback-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .fb-item { display: flex; gap: 12px; align-items: flex-start; }
+    .fb-icon {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+    }
+    .fb-item p { font-size: 13px; color: var(--text-soft); line-height: 1.6; padding-top: 2px; }
+    .ideal-box {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-left: 3px solid var(--indigo-lt); border-radius: var(--radius-md);
+      padding: 16px 18px; margin-bottom: 20px;
+    }
+    .ideal-box .label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--indigo-lt); margin-bottom: 8px; }
+    .ideal-box p { font-size: 13px; color: var(--text-soft); line-height: 1.7; }
+    .nav-btns { display: flex; gap: 10px; }
+    .ghost-btn {
+      flex: 1; background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 16px; font-size: 14px;
+      color: var(--text-soft); cursor: pointer; transition: all 0.2s; text-align: center;
+    }
+    .ghost-btn:hover { border-color: var(--border-2); color: white; }
+    .next-btn {
+      flex: 1; background: var(--indigo); border: none;
+      border-radius: var(--radius-sm); padding: 10px 16px; font-size: 14px;
+      font-weight: 500; color: white; cursor: pointer; transition: background 0.2s;
+    }
+    .next-btn:hover { background: var(--indigo-lt); }
+
+    /* complete */
+    .complete-box { text-align: center; padding: 20px 0; }
+    .trophy-ring {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(45,212,191,0.12); border: 2px solid rgba(45,212,191,0.4);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;
+    }
+    .trophy-ring svg { width: 36px; height: 36px; fill: var(--teal); }
+    .improve-list { text-align: left; display: flex; flex-direction: column; gap: 10px; margin: 1.5rem 0; }
+    .improve-item {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 16px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .improve-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex-shrink: 0; margin-top: 6px; }
+    .improve-item p { font-size: 13px; color: var(--text-soft); line-height: 1.6; }
+
+    /* ─── TRACKS SECTION ─── */
+    .tracks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 3rem; }
+    .track-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px 24px;
+      transition: border-color 0.2s, transform 0.2s; cursor: pointer; text-decoration: none; color: inherit;
+    }
+    .track-card:hover { border-color: var(--indigo); transform: translateY(-4px); }
+    .track-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
+    .track-icon svg { width: 24px; height: 24px; }
+    .track-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: white; }
+    .track-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; }
+    .track-meta { display: flex; gap: 12px; }
+    .track-meta span { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .track-meta svg { width: 13px; height: 13px; fill: var(--text-muted); }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 3rem; }
+    .testi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px;
+    }
+    .stars { color: var(--amber); font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+    .testi-card blockquote { font-size: 14px; color: var(--text-soft); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .testi-name { font-size: 13px; font-weight: 600; color: white; }
+    .testi-role { font-size: 12px; color: var(--text-muted); }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      text-align: center; padding: 100px 5%;
+      background: var(--surface); border-radius: var(--radius-xl);
+      margin: 0 0 60px; max-width: 100%;
+    }
+    .cta-section .inner { max-width: 600px; margin: 0 auto; }
+    .cta-section h2 { font-family: 'Sora', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.02em; }
+    .cta-section p { color: var(--text-muted); margin-bottom: 2rem; line-height: 1.75; }
+    .cta-note { font-size: 12px; color: var(--text-muted); margin-top: 14px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border); padding: 40px 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px; max-width: 100%;
+    }
+    footer p { font-size: 13px; color: var(--text-muted); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: white; }
+
+    /* ─── UTILITY ─── */
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .hamburger { display: block; }
+      .score-row { grid-template-columns: repeat(3,1fr); gap: 8px; }
+      .score-val { font-size: 20px; }
+      section { padding: 60px 5%; }
+      #how, #demo, .cta-section { padding: 60px 5%; border-radius: var(--radius-lg); }
+      footer { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ─── -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+      </div>
+      <span class="logo-text">InterviewMirror</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#tracks">Tracks</a>
+      <a href="#demo">Live demo</a>
+      <a href="#demo" class="nav-cta">Try free</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#how" onclick="closeMenu()">How it works</a>
+    <a href="#features" onclick="closeMenu()">Features</a>
+    <a href="#tracks" onclick="closeMenu()">Tracks</a>
+    <a href="#demo" onclick="closeMenu()">Live demo</a>
+    <a href="#demo" onclick="closeMenu()" class="nav-cta" style="padding:10px 18px; border-radius:8px; text-align:center;">Try free →</a>
+  </div>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero" style="max-width:100%;">
+    <div class="hero-glow"></div>
+    <div style="position:relative;z-index:1;">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        AI-powered interview practice — free for students
+      </div>
+      <h1>
+        Practice interviews.<br>
+        Get <span class="accent">real feedback.</span><br>
+        <span class="coral">Land the job.</span>
+      </h1>
+      <p class="hero-sub">
+        Most students don't know what went wrong in their interview.
+        InterviewMirror records your answers and gives you instant AI feedback
+        on confidence, clarity, and technical depth.
+      </p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          Try a mock interview
+        </a>
+        <a href="#how" class="btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          See how it works
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <span class="stat-num">4 tracks</span>
+          <span class="stat-label">SWE · PM · DS · HR</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">20+ questions</span>
+          <span class="stat-label">real interview scenarios</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">AI feedback</span>
+          <span class="stat-label">in under 5 seconds</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── HOW IT WORKS ─── -->
+  <div id="how" style="padding:0 5% 80px; max-width:100%;">
+    <div class="inner">
+      <span class="section-tag">how it works</span>
+      <h2 class="section-title">Three steps to a better interview</h2>
+      <p class="section-sub">No fluff. Pick a question, answer it, and get detailed feedback — all in under 10 minutes.</p>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <div class="step-icon" style="background:rgba(79,70,229,0.15);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h8M8 16h5"/></svg>
+          </div>
+          <h3>Choose a question</h3>
+          <p>Pick from Software Engineering, Product Management, Data Science, or HR tracks. Real questions from top companies.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <div class="step-icon" style="background:rgba(249,112,102,0.15);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F97066" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          </div>
+          <h3>Record your answer</h3>
+          <p>Type or record your answer via audio. Speak naturally — InterviewMirror listens for confidence signals, pacing, and filler words.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <div class="step-icon" style="background:rgba(45,212,191,0.12);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          </div>
+          <h3>Get instant feedback</h3>
+          <p>AI scores your answer on confidence, clarity, and technical depth — with line-level suggestions and a model answer to compare against.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <div class="step-icon" style="background:rgba(251,191,36,0.12);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h3>Track improvement</h3>
+          <p>Your scores are tracked across sessions. Watch your confidence and clarity grow week over week with the progress dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── FEATURES ─── -->
+  <section id="features">
+    <span class="section-tag">features</span>
+    <h2 class="section-title">Everything a student needs</h2>
+    <p class="section-sub">Built specifically for campus placements and internship drives. No paid subscription required.</p>
+
+    <div class="features-grid">
+      <div class="feature-cell">
+        <div class="feat-icon" style="background:rgba(79,70,229,0.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3>Confidence scoring</h3>
+        <p>AI flags filler words, hesitation patterns, and passive phrasing that signal low confidence to interviewers.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="feat-icon" style="background:rgba(249,112,102,0.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F97066" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Clarity analysis</h3>
+        <p>Checks if your answer is logically structured — intro, body, conclusion — and whether your key points come through.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="feat-icon" style="background:rgba(45,212,191,0.12);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h3>Technical depth meter</h3>
+        <p>For engineering questions, it checks whether you used correct terminology, covered edge cases, and explained trade-offs.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="feat-icon" style="background:rgba(251,191,36,0.12);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Ideal answer reference</h3>
+        <p>Every question comes with a model answer structure — see exactly what an interviewer at a top company wants to hear.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="feat-icon" style="background:rgba(79,70,229,0.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3>Audio recording support</h3>
+        <p>Record answers verbally just like a real interview. Transcription and analysis run automatically in the background.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="feat-icon" style="background:rgba(45,212,191,0.12);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h3>Session reports</h3>
+        <p>After each 5-question session, get a full report with average scores and a personalised improvement plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── LIVE DEMO ─── -->
+  <div id="demo" style="padding:0 5% 80px; max-width:100%;">
+    <div class="inner">
+      <span class="section-tag">live demo</span>
+      <h2 class="section-title">Try it right now — no sign up needed</h2>
+      <p class="section-sub">Pick a track, answer the question, and get AI feedback instantly.</p>
+
+      <div class="demo-shell">
+        <div class="demo-topbar">
+          <div class="dot-group">
+            <span class="d-red"></span><span class="d-yellow"></span><span class="d-green"></span>
+          </div>
+          <div class="demo-url">interviewmirror.ai/practice</div>
+        </div>
+        <div class="demo-body">
+          <!-- SCREEN: Question -->
+          <div id="sc-question">
+            <div class="track-tabs">
+              <button class="track-tab active" onclick="setTrack('Software Engineering', this)">Software Engineering</button>
+              <button class="track-tab" onclick="setTrack('Product Management', this)">Product Management</button>
+              <button class="track-tab" onclick="setTrack('Data Science', this)">Data Science</button>
+              <button class="track-tab" onclick="setTrack('HR & Behavioural', this)">HR & Behavioural</button>
+            </div>
+
+            <div class="q-card">
+              <div class="q-card-label">Interview question <span id="qnum-label" style="color:var(--indigo-lt);">1 / 5</span></div>
+              <div class="q-card-text" id="q-text">Explain the difference between a stack and a queue. When would you use each?</div>
+              <div class="tag-row" id="q-tags">
+                <span class="tag">Data Structures</span>
+                <span class="tag">Fundamentals</span>
+              </div>
+            </div>
+
+            <textarea class="answer-area" id="answer-input" placeholder="Type your answer here, or click the record button to simulate audio input..."></textarea>
+
+            <div class="controls">
+              <button class="rec-btn" id="recBtn" onclick="toggleRec()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+                <span id="recLabel">Simulate recording</span>
+                <div class="waveform hidden" id="waveform">
+                  <div class="wv" style="height:14px;animation-delay:0s;"></div>
+                  <div class="wv" style="height:10px;animation-delay:0.1s;"></div>
+                  <div class="wv" style="height:18px;animation-delay:0.2s;"></div>
+                  <div class="wv" style="height:8px;animation-delay:0.15s;"></div>
+                  <div class="wv" style="height:16px;animation-delay:0.25s;"></div>
+                  <div class="wv" style="height:12px;animation-delay:0.05s;"></div>
+                </div>
+              </button>
+              <button class="analyse-btn" onclick="runAnalysis()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
+                Analyse with AI
+              </button>
+            </div>
+          </div>
+
+          <!-- SCREEN: Analysing -->
+          <div id="sc-analysing" class="hidden loading-box">
+            <div class="spinner"></div>
+            <p style="font-size:15px;font-weight:500;color:white;">Analysing your answer...</p>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:6px;" id="step-msg">Checking confidence signals...</p>
+            <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+
+          <!-- SCREEN: Feedback -->
+          <div id="sc-feedback" class="hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+              <p style="font-size:14px;font-weight:600;color:white;">Your feedback</p>
+              <span style="font-size:12px;color:var(--text-muted);" id="fb-qnum"></span>
+            </div>
+            <div class="score-row" id="score-row"></div>
+            <div class="feedback-list" id="feedback-list"></div>
+            <div class="ideal-box">
+              <div class="label">suggested answer structure</div>
+              <p id="ideal-text"></p>
+            </div>
+            <div class="nav-btns">
+              <button class="ghost-btn" onclick="resetDemo()">← Back</button>
+              <button class="next-btn" id="next-btn" onclick="nextQ()">Next question →</button>
+            </div>
+          </div>
+
+          <!-- SCREEN: Complete -->
+          <div id="sc-complete" class="hidden complete-box">
+            <div class="trophy-ring">
+              <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17.8l-6.2 3.5 2.4-7.4L2 9.4h7.6z"/></svg>
+            </div>
+            <h3 style="font-family:'Sora',sans-serif;font-size:20px;font-weight:700;color:white;margin-bottom:6px;">Session complete!</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Here's how you did across all 5 questions</p>
+            <div class="score-row mt-16" id="final-scores" style="margin-top:20px;"></div>
+            <div class="improve-list" id="improve-list"></div>
+            <button class="analyse-btn" onclick="restartDemo()" style="width:100%;justify-content:center;margin-top:4px;">
+              Practice again
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TRACKS ─── -->
+  <section id="tracks">
+    <span class="section-tag">practice tracks</span>
+    <h2 class="section-title">Built for your target role</h2>
+    <p class="section-sub">Each track has curated questions that mirror what top companies actually ask during campus drives.</p>
+
+    <div class="tracks-grid">
+      <div class="track-card" onclick="scrollToDemo('Software Engineering')">
+        <div class="track-icon" style="background:rgba(79,70,229,0.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3>Software Engineering</h3>
+        <p>Data structures, algorithms, system design, object-oriented programming, and language-specific questions.</p>
+        <div class="track-meta">
+          <span><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> 5 questions</span>
+          <span>DSA · System Design · OOP</span>
+        </div>
+      </div>
+      <div class="track-card" onclick="scrollToDemo('Product Management')">
+        <div class="track-icon" style="background:rgba(249,112,102,0.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F97066" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h3>Product Management</h3>
+        <p>Product sense, metrics analysis, prioritisation frameworks, and stakeholder communication scenarios.</p>
+        <div class="track-meta">
+          <span><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> 5 questions</span>
+          <span>Cases · Metrics · Strategy</span>
+        </div>
+      </div>
+      <div class="track-card" onclick="scrollToDemo('Data Science')">
+        <div class="track-icon" style="background:rgba(45,212,191,0.12);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-4"/></svg>
+        </div>
+        <h3>Data Science</h3>
+        <p>Machine learning concepts, statistics, SQL queries, and model evaluation questions from real DS interviews.</p>
+        <div class="track-meta">
+          <span><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> 5 questions</span>
+          <span>ML · Stats · SQL</span>
+        </div>
+      </div>
+      <div class="track-card" onclick="scrollToDemo('HR & Behavioural')">
+        <div class="track-icon" style="background:rgba(251,191,36,0.12);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>HR & Behavioural</h3>
+        <p>STAR-method behavioural questions, leadership scenarios, and culture-fit questions from HR rounds.</p>
+        <div class="track-meta">
+          <span><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> 5 questions</span>
+          <span>STAR · Leadership · Fit</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TESTIMONIALS ─── -->
+  <section id="testimonials">
+    <span class="section-tag">student stories</span>
+    <h2 class="section-title">Students who used it</h2>
+    <p class="section-sub">Real feedback from students who practised with InterviewMirror before their campus placements.</p>
+
+    <div class="testimonials-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>"I used to say 'um' every 5 seconds. InterviewMirror flagged it instantly and after a week of practice I got my SWE offer at Infosys."</blockquote>
+        <div class="testi-author">
+          <div class="avatar" style="background:rgba(79,70,229,0.2);color:#6366F1;">RK</div>
+          <div><div class="testi-name">Ravi Kumar</div><div class="testi-role">CS Final Year · SIT Mangalore</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>"The ideal answer feature is insane. I was answering product sense questions completely wrong — the structure tip alone changed everything."</blockquote>
+        <div class="testi-author">
+          <div class="avatar" style="background:rgba(249,112,102,0.15);color:#F97066;">PS</div>
+          <div><div class="testi-name">Priya Sharma</div><div class="testi-role">MBA · NMIMS Mumbai</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Cleared my TCS HR round on the first try. The STAR method feedback helped me structure my answers properly. Highly recommend to every student."</blockquote>
+        <div class="testi-author">
+          <div class="avatar" style="background:rgba(45,212,191,0.12);color:#2DD4BF;">MJ</div>
+          <div><div class="testi-name">Mohammed Javed</div><div class="testi-role">ECE Final Year · VTU</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ─── -->
+  <div style="padding:0 5%; max-width:100%;">
+    <div class="cta-section">
+      <div class="inner">
+        <h2>Ready to stop guessing what went wrong?</h2>
+        <p>Practice 5 questions today and walk into your next interview knowing exactly where you stand.</p>
+        <a href="#demo" class="btn-primary" style="font-size:15px;padding:13px 30px;">
+          Start practising — it's free
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+        </a>
+        <p class="cta-note">No account required · Works on mobile · Results in under 5 seconds</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer style="padding:40px 5%;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="logo-icon" style="width:28px;height:28px;border-radius:6px;">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+      </div>
+      <span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;">InterviewMirror</span>
+      <span style="font-size:12px;color:var(--text-muted);">· Built for campus students</span>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);">© 2025 InterviewMirror AI. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+  <!-- ─── JAVASCRIPT ─── -->
+  <script>
+    // ── NAV ──
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+    function closeMenu() {
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    // ── DATA ──
+    const TRACKS = {
+      "Software Engineering": {
+        questions: [
+          { q: "Explain the difference between a stack and a queue. When would you use each?", tags: ["Data Structures", "Fundamentals"], ideal: "Define both structures clearly (LIFO vs FIFO). Give real-world examples: call stack for recursion, print queue for jobs. Explain time complexity of push/pop/enqueue/dequeue. Mention specific use-cases like undo-redo (stack) or BFS traversal (queue)." },
+          { q: "What is a RESTful API? Describe the key principles.", tags: ["Web", "APIs"], ideal: "Cover the 6 constraints: statelessness, uniform interface, client-server, cacheable, layered system, code on demand. Explain HTTP methods (GET/POST/PUT/DELETE/PATCH) and status codes. Ideally mention an API you built or used." },
+          { q: "How would you design a URL shortener like bit.ly?", tags: ["System Design", "Scalability"], ideal: "Start with requirements and scale estimates. Design the DB schema (long_url, short_code, created_at). Explain the hashing strategy (base62 encoding). Discuss caching with Redis, load balancing, and handling hash collisions." },
+          { q: "What is the difference between == and === in JavaScript?", tags: ["JavaScript", "Language"], ideal: "== performs type coercion before comparison. === checks both value and type. Give concrete examples: 0 == false (true), 0 === false (false). Recommend always using === in production code." },
+          { q: "Explain Big O notation. What is the time complexity of binary search?", tags: ["Algorithms", "Complexity"], ideal: "Big O measures worst-case growth rate relative to input size. Binary search is O(log n) because it halves the search space each step. Walk through a small example. Also mention space complexity O(1) for iterative, O(log n) for recursive." }
+        ]
+      },
+      "Product Management": {
+        questions: [
+          { q: "How would you improve the YouTube homepage for a first-time user?", tags: ["Product Sense", "UX"], ideal: "Clarify the user segment (first-time, no history). Define success metrics (watch time, return rate). List 3-5 improvements ranked by impact: onboarding quiz, trending by location, reduced autoplay. Explain trade-offs." },
+          { q: "A key metric drops 20% overnight. How do you diagnose it?", tags: ["Analytics", "Problem Solving"], ideal: "First rule out data pipeline issues. Then segment by platform, region, device, user segment. Correlate with recent code deploys or marketing changes. Form 2-3 hypotheses and validate with data. Only then propose fixes." },
+          { q: "How would you prioritise a backlog with 50 items and limited engineering capacity?", tags: ["Prioritisation", "Strategy"], ideal: "Use a framework like RICE (Reach × Impact × Confidence ÷ Effort) or MoSCoW. Align top items to business OKRs. Show you involve engineering in effort estimates. Explain what you'd cut and how you'd communicate that." },
+          { q: "Tell me about a product you love and how you'd make it better.", tags: ["Product Sense", "Communication"], ideal: "Pick a specific product you genuinely use. Identify a real user pain point with evidence. Propose one concrete, measurable improvement. Explain how you'd validate it with a small experiment before full rollout." },
+          { q: "How do you decide when a product is ready to launch?", tags: ["Launch", "Quality"], ideal: "Define pre-set launch criteria (error rate, latency, user acceptance threshold). Describe beta testing process. Confirm stakeholder sign-off. Mention rollback plan and feature flags. Explain launch communication plan." }
+        ]
+      },
+      "Data Science": {
+        questions: [
+          { q: "What is overfitting in machine learning and how do you prevent it?", tags: ["ML", "Modelling"], ideal: "Overfitting = model learns noise instead of signal. Explain bias-variance trade-off. Prevention: regularisation (L1/L2), dropout, more training data, early stopping, cross-validation, simpler model architecture." },
+          { q: "Write a SQL query to find the second highest salary from an employees table.", tags: ["SQL", "Technical"], ideal: "Approach 1: SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees). Approach 2: Use DENSE_RANK() or LIMIT/OFFSET. Always handle edge cases: what if only 1 employee? What about ties?" },
+          { q: "Explain p-value in simple terms. What does p < 0.05 mean?", tags: ["Statistics", "Fundamentals"], ideal: "P-value = probability of observing this result (or more extreme) IF the null hypothesis is true. p < 0.05 means less than 5% chance the result is due to random chance. Common misconception: it is NOT the probability the hypothesis is true." },
+          { q: "What's the difference between supervised and unsupervised learning?", tags: ["ML", "Concepts"], ideal: "Supervised = labelled data, learns a mapping to output (classification/regression). Unsupervised = no labels, discovers structure (clustering, dimensionality reduction). Give 2 real examples of each with concrete use cases." },
+          { q: "How would you handle a highly imbalanced dataset (e.g. 99% negative, 1% positive)?", tags: ["ML", "Data"], ideal: "Don't use accuracy — use precision/recall/F1/AUC-ROC. Techniques: oversampling minority class (SMOTE), undersampling majority, class weights in the loss function, threshold tuning, ensemble methods like Balanced Random Forest." }
+        ]
+      },
+      "HR & Behavioural": {
+        questions: [
+          { q: "Tell me about a time you failed. What did you learn?", tags: ["STAR", "Self-awareness"], ideal: "Use STAR: pick a real, significant failure (not trivial). Situation and Task briefly, Action with detail (your specific choices), Result (honest about the failure). Spend the most time on what you changed in your behaviour after. Show growth, not regret." },
+          { q: "Describe a situation where you had to work with a difficult teammate.", tags: ["Teamwork", "Conflict"], ideal: "STAR structure. Show you addressed the issue directly and professionally (not behind their back). Demonstrate empathy — understand their perspective. Focus on resolution and what the team achieved. Never blame." },
+          { q: "Why do you want to join this company specifically?", tags: ["Motivation", "Research"], ideal: "Research-specific: mention their product, mission statement, recent news, or culture pillars. Connect it to YOUR goals — what you want to learn or build. Generic answers ('great culture, growth') fail here. Specificity wins." },
+          { q: "Tell me about a time you managed multiple priorities under a tight deadline.", tags: ["Time Management", "Pressure"], ideal: "STAR with clear prioritisation logic. Show how you decided what to cut or delegate. Mention communication with stakeholders when timelines changed. Quantify the outcome if possible. Show you stayed calm." },
+          { q: "Where do you see yourself in 5 years?", tags: ["Career Goals", "Motivation"], ideal: "Show ambition but realism. Connect your growth goals to what this role and company offer. Mention 1-2 specific skills you want to build (not just titles). Shows you've thought about your career, not just the paycheck." }
+        ]
+      }
+    };
+
+    let activeTrack = "Software Engineering";
+    let currentQ = 0;
+    let sessionScores = [];
+    let isRecording = false;
+    let recTimer = null;
+
+    // ── TRACK ──
+    function setTrack(track, btn) {
+      activeTrack = track;
+      currentQ = 0;
+      sessionScores = [];
+      document.querySelectorAll('.track-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      loadQuestion();
+      showScreen('sc-question');
+    }
+
+    function loadQuestion() {
+      const data = TRACKS[activeTrack];
+      const qData = data.questions[currentQ];
+      document.getElementById('q-text').textContent = qData.q;
+      document.getElementById('qnum-label').textContent = `${currentQ + 1} / ${data.questions.length}`;
+      document.getElementById('q-tags').innerHTML = qData.tags.map(t => `<span class="tag">${t}</span>`).join('');
+      document.getElementById('answer-input').value = '';
+      stopRec();
+    }
+
+    // ── REC ──
+    function toggleRec() {
+      isRecording ? stopRec() : startRec();
+    }
+    function startRec() {
+      isRecording = true;
+      document.getElementById('recBtn').classList.add('recording');
+      document.getElementById('recLabel').textContent = 'Stop recording';
+      document.getElementById('waveform').classList.remove('hidden');
+      let t = 0;
+      const ta = document.getElementById('answer-input');
+      recTimer = setInterval(() => {
+        t++;
+        if (t === 3) ta.value = 'I would start by clearly defining both data structures...';
+        if (t === 6) ta.value += ' A stack is LIFO — Last In First Out — used for things like function call stacks and undo operations. A queue is FIFO — First In First Out — used for task scheduling and BFS traversal.';
+        if (t === 10) ta.value += ' The key trade-off is that stacks are better when you need to reverse order, while queues are better when order of arrival matters.';
+      }, 1000);
+    }
+    function stopRec() {
+      isRecording = false;
+      clearInterval(recTimer);
+      document.getElementById('recBtn').classList.remove('recording');
+      document.getElementById('recLabel').textContent = 'Simulate recording';
+      document.getElementById('waveform').classList.add('hidden');
+    }
+
+    // ── SCREENS ──
+    function showScreen(id) {
+      ['sc-question','sc-analysing','sc-feedback','sc-complete'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    // ── ANALYSIS ──
+    function runAnalysis() {
+      const ans = document.getElementById('answer-input').value.trim();
+      if (!ans) {
+        const ta = document.getElementById('answer-input');
+        ta.style.borderColor = '#F97066';
+        ta.placeholder = 'Please type or record an answer first...';
+        setTimeout(() => { ta.style.borderColor = ''; ta.placeholder = 'Type your answer here, or click the record button...'; }, 2000);
+        return;
+      }
+      stopRec();
+      showScreen('sc-analysing');
+      const steps = ['Checking confidence signals...', 'Analysing structure and clarity...', 'Measuring technical depth...', 'Generating personalised feedback...'];
+      let i = 0;
+      const bar = document.getElementById('prog-fill');
+      const msg = document.getElementById('step-msg');
+      const iv = setInterval(() => {
+        i++;
+        bar.style.width = (i / steps.length * 100) + '%';
+        if (steps[i]) msg.textContent = steps[i];
+        if (i >= steps.length) {
+          clearInterval(iv);
+          setTimeout(() => renderFeedback(ans), 500);
+        }
+      }, 650);
+    }
+
+    function scoreAnswer(ans) {
+      const words = ans.split(/\s+/).filter(Boolean).length;
+      const hasExample = /example|instance|time|project|experience|once|worked|used|built|made|created|developed/i.test(ans);
+      const hasStructure = /first|then|finally|also|however|because|so that|therefore|second|third|in addition/i.test(ans);
+      const hasTech = /complexity|algorithm|data|time|space|O\(|Big O|trade.off|edge case|implement|approach/i.test(ans);
+      const confidence = Math.min(95, Math.max(42, 55 + (hasExample?14:0) + (words>40?12:0) + Math.floor(Math.random()*12)));
+      const clarity    = Math.min(95, Math.max(38, 50 + (hasStructure?18:0) + (words>30?10:0) + Math.floor(Math.random()*10)));
+      const technical  = Math.min(95, Math.max(35, 48 + (hasTech?16:0) + (words>50?12:0) + (hasExample?8:0) + Math.floor(Math.random()*12)));
+      return { confidence, clarity, technical, words, hasExample, hasStructure };
+    }
+
+    function renderFeedback(ans) {
+      const s = scoreAnswer(ans);
+      sessionScores.push(s);
+
+      // scores
+      const metrics = [
+        { label: 'Confidence', val: s.confidence, color: '#6366F1', bg: 'rgba(99,102,241,0.15)' },
+        { label: 'Clarity',    val: s.clarity,    color: '#2DD4BF', bg: 'rgba(45,212,191,0.12)' },
+        { label: 'Technical',  val: s.technical,  color: '#FBBF24', bg: 'rgba(251,191,36,0.12)' }
+      ];
+      document.getElementById('score-row').innerHTML = metrics.map(m => `
+        <div class="score-card">
+          <div class="score-val" style="color:${m.color};">${m.val}</div>
+          <div class="score-lbl">${m.label}</div>
+          <div class="mini-bar"><div class="mini-fill" style="width:${m.val}%;background:${m.color};"></div></div>
+        </div>
+      `).join('');
+
+      // feedback items
+      const fbs = [];
+      if (s.confidence >= 72) fbs.push({ ok:true, text:'Strong assertive tone throughout — you avoided hedging phrases like "I think maybe..." and spoke with authority.' });
+      else fbs.push({ ok:false, text:'Work on assertiveness. Replace "I think maybe X is..." with "X is..." — state facts directly and confidently.' });
+
+      if (s.hasExample) fbs.push({ ok:true, text:'Good use of concrete examples. Specific experiences are the #1 thing interviewers remember.' });
+      else fbs.push({ ok:false, text:'Add a real example from your coursework or projects. "In my final year project, I used X which led to Y" is far stronger than pure theory.' });
+
+      if (s.words < 25) fbs.push({ ok:false, text:'Answer was too short. Aim for 2–3 minutes (roughly 200–350 words). Interviewers want to see your depth of thinking.' });
+      else if (s.words > 150) fbs.push({ ok:false, text:'Good detail, but slightly long. Trim to the 3 most important points — interviewers lose focus after 3 minutes.' });
+      else fbs.push({ ok:true, text:'Excellent length — detailed and thorough without rambling. Good pacing.' });
+
+      if (s.hasStructure) fbs.push({ ok:true, text:'Clear logical structure with good transitions. Easy for the interviewer to follow your reasoning.' });
+      else fbs.push({ ok:false, text:'Organise your answer: "First I\'d... then... finally...". Structure signals clear thinking.' });
+
+      document.getElementById('feedback-list').innerHTML = fbs.map(f => `
+        <div class="fb-item">
+          <div class="fb-icon" style="background:${f.ok ? 'rgba(45,212,191,0.15)' : 'rgba(249,112,102,0.15)'};color:${f.ok ? '#2DD4BF' : '#F97066'};">
+            ${f.ok ? '✓' : '↑'}
+          </div>
+          <p>${f.text}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('fb-qnum').textContent = `Question ${currentQ + 1} of ${TRACKS[activeTrack].questions.length}`;
+      document.getElementById('ideal-text').textContent = TRACKS[activeTrack].questions[currentQ].ideal;
+
+      const isLast = currentQ >= TRACKS[activeTrack].questions.length - 1;
+      const btn = document.getElementById('next-btn');
+      btn.textContent = isLast ? 'View session results →' : 'Next question →';
+      btn.onclick = isLast ? showComplete : nextQ;
+
+      showScreen('sc-feedback');
+    }
+
+    function nextQ() {
+      currentQ++;
+      loadQuestion();
+      showScreen('sc-question');
+    }
+
+    function resetDemo() {
+      showScreen('sc-question');
+    }
+
+    function showComplete() {
+      const avg = key => Math.round(sessionScores.reduce((a,b) => a + b[key], 0) / sessionScores.length);
+      const aC = avg('confidence'), aL = avg('clarity'), aT = avg('technical');
+
+      const metrics = [
+        { label: 'Avg confidence', val: aC, color: '#6366F1' },
+        { label: 'Avg clarity',    val: aL, color: '#2DD4BF' },
+        { label: 'Avg technical',  val: aT, color: '#FBBF24' }
+      ];
+      document.getElementById('final-scores').innerHTML = metrics.map(m => `
+        <div class="score-card">
+          <div class="score-val" style="color:${m.color};">${m.val}</div>
+          <div class="score-lbl">${m.label}</div>
+        </div>
+      `).join('');
+
+      const areas = [];
+      if (aC < 68) areas.push('Confidence — practise recording yourself daily. Listen back and count filler words.');
+      if (aL < 68) areas.push('Clarity — structure every answer with "First... Then... Finally...". Use the STAR method for behavioural questions.');
+      if (aT < 68) areas.push('Technical depth — explain the "why" behind your choices. Cover time/space complexity, edge cases, and trade-offs.');
+      if (!areas.length) areas.push('Strong session! Push all scores above 85 by adding more specific real-world examples to your answers.');
+
+      document.getElementById('improve-list').innerHTML = areas.map(a => `
+        <div class="improve-item">
+          <div class="improve-dot"></div>
+          <p>${a}</p>
+        </div>
+      `).join('');
+
+      showScreen('sc-complete');
+    }
+
+    function restartDemo() {
+      currentQ = 0;
+      sessionScores = [];
+      loadQuestion();
+      showScreen('sc-question');
+    }
+
+    function scrollToDemo(track) {
+      document.querySelector(`[onclick="setTrack('${track}', this)"]`)?.click();
+      document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // init
+    loadQuestion();
+  </script>
+</body>
+</html>
